@@ -103,7 +103,7 @@
       year: '2026',
       featured: false,
       summary: 'Mijn eigen portfolio, van kleurenschema tot AI-chatbot, zelf gebouwd en live gezet. Inclusief scroll-animaties, smooth scrolling en een AI-assistent.',
-      tags: ['Claude Code', 'GSAP', 'Lenis', 'Gemini API', 'Supabase', 'Vercel'],
+      tags: ['Claude Code', 'GSAP', 'Lenis', 'Claude API', 'Supabase', 'Vercel'],
       image: null,
       sections: [
         { title: 'Het probleem', text: 'Een portfolio moet niet alleen vertellen dat ik AI en commercie combineer, maar het ook laten zien. Een statische pagina doet dat onvoldoende.' },
@@ -112,7 +112,7 @@
           'Visual Studio Code + Claude Code: ontwikkelomgeving en AI-hulp bij het bouwen.',
           'GSAP + Lenis: scroll-animaties en vloeiend scrollen.',
           'React Bits: inspiratie voor de bewegende effecten, nagebouwd in gewone JavaScript.',
-          'Gemini API: de AI-chatbot op de site.',
+          'Claude API (Haiku): de AI-chatbot op de site.',
           'Supabase: database om gesprekken per bezoeker te bewaren.',
           'Vercel: hosting en live-omgeving.',
         ] },
@@ -127,6 +127,7 @@
         { date: '2026-09-15', text: 'Licht en donker thema toegevoegd, projecten bijgewerkt en profielfoto in de hero gezet.' },
         { date: '2026-11-24', text: 'Grote update: zes pagina\'s, animaties met GSAP en Lenis, effecten naar React Bits, ⌘K-zoekmenu en paginaovergangen.' },
         { date: '2026-11-24', text: 'De AI-chatbot kent nu mijn projecten en achtergrond.' },
+        { date: '2026-12-01', text: 'Live-feed van mijn AI-koninkrijk op de site, en de chatbot overgezet van Gemini naar Claude Haiku.' },
       ],
       links: [
         // { label: 'Bekijk live', url: 'https://...', kind: 'live' },
@@ -264,7 +265,7 @@
     { title: 'Minor-reflecties invullen', note: 'Begin en tussentijds staan erop, het einde volgt na de minor.', status: 'bezig', tag: 'Minor' },
     { title: 'Links bij mijn werk zetten', note: 'Aan het einde van de minor, als de projecten stabiel zijn.', status: 'idee', tag: 'Portfolio' },
     { title: 'Eigen domeinnaam', note: 'Een eigen adres voor de site.', status: 'idee', tag: 'Portfolio' },
-    { title: 'AI-chatwidget met opgeslagen gesprekken', note: 'Gemini + Supabase, gesprekken blijven bewaard per bezoeker.', status: 'klaar', tag: 'Portfolio' },
+    { title: 'AI-chatwidget met opgeslagen gesprekken', note: 'Claude + Supabase, gesprekken blijven bewaard per bezoeker.', status: 'klaar', tag: 'Portfolio' },
     { title: 'Licht en donker thema', note: 'Bezoeker kiest zelf, de site onthoudt de keuze.', status: 'klaar', tag: 'Portfolio' },
   ],
 };

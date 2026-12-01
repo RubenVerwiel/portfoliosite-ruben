@@ -1,6 +1,6 @@
 /* ==========================================================================
    CHATWIDGET — praat alleen met het eigen /api/chat endpoint, nooit direct
-   met Gemini. Gesprekken worden per bezoeker bewaard (Supabase).
+   met Claude. Gesprekken worden per bezoeker bewaard (Supabase).
    ========================================================================== */
 (function () {
   const wrap = document.createElement('div');
@@ -19,7 +19,7 @@
         <input type="text" id="chatInput" placeholder="Typ je vraag..." autocomplete="off" required maxlength="1000" aria-label="Je vraag">
         <button type="submit" id="chatSend">Stuur</button>
       </form>
-      <p class="chat-note">Antwoorden komen van AI (Google Gemini) en kunnen fouten bevatten. Je vragen worden bewaard zodat je het gesprek later terugziet; met "Wis gesprek" verwijder je ze. Deel geen persoonlijke gegevens. Maximaal 20 vragen per uur.</p>
+      <p class="chat-note">Antwoorden komen van AI (Claude van Anthropic) en kunnen fouten bevatten. Je vragen worden bewaard zodat je het gesprek later terugziet; met "Wis gesprek" verwijder je ze. Deel geen persoonlijke gegevens. Maximaal 20 vragen per uur.</p>
     </div>`;
   document.body.append(...wrap.children);
 

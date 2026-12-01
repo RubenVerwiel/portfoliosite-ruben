@@ -1,13 +1,34 @@
 import { createHash } from 'node:crypto';
+import Anthropic from '@anthropic-ai/sdk';
 import { buildSystemPrompt } from './_knowledge.js';
 
 const SYSTEM_PROMPT = buildSystemPrompt();
+
+const MODEL = 'claude-haiku-5-5';
+// Leest ANTHROPIC_API_KEY uit de omgeving (in Vercel ingesteld, nooit in de code).
+const client = new Anthropic();
+
+// Zet de opgeslagen geschiedenis om naar het formaat van Claude:
+// rollen 'user'/'assistant', om en om, beginnend met 'user'.
+function toClaudeMessages(history, question) {
+  const out = [];
+  for (const m of [...(history || []), { role: 'user', content: question }]) {
+    const role = m.role === 'user' ? 'user' : 'assistant';
+    const text = typeof m.content === 'string' ? m.content : '';
+    if (!text) continue;
+    if (!out.length && role !== 'user') continue;
+    const last = out[out.length - 1];
+    if (last && last.role === role) last.content += '\n\n' + text;
+    else out.push({ role, content: text });
+  }
+  return out;
+}
 
 // Limieten tegen misbruik en onverwachte kosten. Aan te passen met env-variabelen in Vercel.
 const LIMIT_PER_HOUR = Number(process.env.CHAT_LIMIT_PER_HOUR) || 20; // per bezoeker
 const LIMIT_PER_DAY = Number(process.env.CHAT_LIMIT_PER_DAY) || 300; // voor de hele site samen
 const MAX_MESSAGE_CHARS = 1000; // langere vragen worden geweigerd
-const MAX_HISTORY = 20; // alleen de laatste 20 berichten gaan mee naar Gemini (houdt kosten per vraag laag)
+const MAX_HISTORY = 20; // alleen de laatste 20 berichten gaan mee naar Claude (houdt kosten per vraag laag)
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const validVisitor = (id) => typeof id === 'string' && UUID_RE.test(id);
@@ -78,11 +99,8 @@ export default async function handler(req, res) {
     return;
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite';
-
-  if (!apiKey) {
-    res.status(500).json({ error: 'GEMINI_API_KEY is niet geconfigureerd op de server.' });
+  if (!process.env.ANTHROPIC_API_KEY) {
+    res.status(500).json({ error: 'ANTHROPIC_API_KEY is niet geconfigureerd op de server.' });
     return;
   }
   // Zonder database kan de limiet niet bewaakt worden; dan liever geen chat dan onbeperkte kosten.
@@ -101,7 +119,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Eerst de limiet: pas als die "ja" zegt, wordt Gemini aangeroepen.
+  // Eerst de limiet: pas als die "ja" zegt, wordt Claude aangeroepen.
   try {
     const verdict = await rpc('chat_allow', {
       p_ip_hash: visitorHash(req),
@@ -121,41 +139,43 @@ export default async function handler(req, res) {
   if (validVisitor(visitorId)) {
     try { priorMessages = (await rpc('chat_get', { p_visitor_id: visitorId, p_limit: MAX_HISTORY })) || []; } catch { /* zonder historie verder */ }
   }
-  const contents = [
-    ...priorMessages.map((m) => ({ role: m.role, parts: [{ text: m.content }] })),
-    { role: 'user', parts: [{ text: message }] },
-  ];
+  // Opgeslagen rollen zijn 'user' en 'model' (uit de Gemini-tijd) of 'assistant'.
+  const messages = toClaudeMessages(priorMessages, message);
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: 'POST',
-        // Key in een header in plaats van in de URL, zodat hij niet in logs terechtkomt.
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents,
-          generationConfig: { maxOutputTokens: 400 },
-        }),
-      }
-    );
+    const response = await client.messages.create({
+      model: MODEL,
+      max_tokens: 1024,
+      // Korte, vriendelijke antwoorden: lage effort houdt het snel en goedkoop.
+      output_config: { effort: 'low' },
+      // De vaste systeemtekst wordt gecachet, zodat elke vraag goedkoper is.
+      system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
+      messages,
+    });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      res.status(502).json({ error: 'De AI-assistent kon nu geen antwoord geven. Probeer het later opnieuw.' });
+    if (response.stop_reason === 'refusal') {
+      res.status(200).json({ reply: 'Daar kan ik je niet mee helpen. Vraag me gerust iets over Ruben of zijn projecten.' });
       return;
     }
 
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const reply = response.content
+      .filter((b) => b.type === 'text')
+      .map((b) => b.text)
+      .join('')
+      .trim();
 
     if (validVisitor(visitorId) && reply) {
       try { await rpc('chat_save', { p_visitor_id: visitorId, p_user: message, p_reply: reply }); } catch { /* antwoord toch tonen */ }
     }
 
     res.status(200).json({ reply });
-  } catch {
-    res.status(500).json({ error: 'Onverwachte serverfout bij aanroepen van Gemini.' });
+  } catch (err) {
+    if (err instanceof Anthropic.RateLimitError) {
+      res.status(429).json({ error: 'Het is even druk bij de AI-assistent. Probeer het over een minuutje opnieuw.' });
+    } else if (err instanceof Anthropic.APIError) {
+      res.status(502).json({ error: 'De AI-assistent kon nu geen antwoord geven. Probeer het later opnieuw.' });
+    } else {
+      res.status(500).json({ error: 'Onverwachte serverfout bij de AI-assistent.' });
+    }
   }
 }
