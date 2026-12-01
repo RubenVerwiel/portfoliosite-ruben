@@ -172,10 +172,12 @@
       <h2 class="modal-title" id="workModalTitle">${esc(p.title)}</h2>
       <p class="lead">${esc(p.summary)}</p>
       <div class="work-tags" style="margin-top:1.2rem">${p.tags.map((t) => `<span class="chip accent">${esc(t)}</span>`).join('')}</div>
-      <div class="modal-media">${p.image ? `<img src="${esc(p.image)}" alt="Beeld van ${esc(p.title)}">` : `<div class="work-media" style="position:absolute;inset:0;border:0"><div class="placeholder">Beeld volgt</div></div>`}</div>
+      ${p.slug === 'ai-koninkrijk' ? '<div style="margin:2rem 0" data-kingdom-live></div>' : ''}
+      <div class="modal-media" ${p.slug === 'ai-koninkrijk' ? 'hidden' : ''}>${p.image ? `<img src="${esc(p.image)}" alt="Beeld van ${esc(p.title)}">` : `<div class="work-media" style="position:absolute;inset:0;border:0"><div class="placeholder">Beeld volgt</div></div>`}</div>
       ${sections}
       ${p.log && p.log.length ? `<div class="modal-section"><h3>Bouwlog</h3><ol class="buildlog">${p.log.map((l) => `<li><time datetime="${esc(l.date)}">${fmtDate(l.date)}</time><span>${esc(l.text)}</span></li>`).join('')}</ol></div>` : ''}
       <div class="modal-section"><h3>Links</h3><div>${links}</div></div>`;
+    if (window.mountKingdom) m.querySelectorAll('[data-kingdom-live]').forEach(window.mountKingdom);
     m.classList.add('open');
     document.dispatchEvent(new CustomEvent('modal', { detail: { open: true, el: m } }));
     if (push) history.replaceState(null, '', '#' + slug);

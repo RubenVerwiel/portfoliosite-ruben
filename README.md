@@ -45,6 +45,15 @@ Open daarna http://localhost:8000. De AI-chat werkt alleen op Vercel (daar draai
 - Zonder `SUPABASE_URL` en `SUPABASE_PUBLISHABLE_KEY` weigert de chat (dan kan de limiet niet bewaakt worden).
 - De Gemini-key gaat in een header mee, niet in de URL, zodat hij niet in logs belandt.
 
+## Live koninkrijk
+
+Op de homepage en in het venster van het AI-koninkrijk staat een live-weergave van het koninkrijk.
+
+- Het koninkrijk stuurt gebeurtenissen naar `POST /api/kingdom` met header `x-kingdom-token`. Een lege lijst werkt als hartslag.
+- Alleen vaste combinaties van gebouw + gebeurtenis komen door (`api/kingdom.js` en nog eens in de database). Namen, mails, teksten en bedragen worden weggegooid.
+- Database: `supabase/migrations/0003_koninkrijk_livefeed.sql`. De sleutel staat alleen als hash in de tabel `kingdom_feed_key`.
+- Zonder echte data (lokaal, of als het koninkrijk nog nooit verbonden is) draait een gemarkeerde demo.
+
 ## Live zetten
 
 De site is statisch en heeft geen build-stap. Elke push naar `main` gaat vanzelf live via Vercel.
