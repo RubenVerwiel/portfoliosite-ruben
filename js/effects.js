@@ -379,7 +379,7 @@
     const size = () => { c.width = innerWidth * dpr; c.height = innerHeight * dpr; };
     size();
     window.addEventListener('resize', size);
-    const color = () => getComputedStyle(html).getPropertyValue('--accent').trim() || '#4ADE80';
+    const color = () => getComputedStyle(html).getPropertyValue('--accent').trim() || '#FF6B4F';
     document.addEventListener('click', (e) => {
       if (e.target.closest('input, textarea')) return;
       const now = performance.now();
