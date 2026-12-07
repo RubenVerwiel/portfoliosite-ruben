@@ -7,8 +7,8 @@
 :root {
   --bg: #1A201C;
   --bg-2: #1F2621;
-  --surface: #252D27;
-  --surface-2: #2E3830;
+  --surface: #28342C;
+  --surface-2: #334238;
   --text: #F2EFE7;
   --muted: #A9B3A7;
   --faint: #758076;
@@ -40,12 +40,12 @@
 :root[data-theme="light"] {
   --bg: #F5F2EA;
   --bg-2: #ECEDE3;
-  --surface: #FBFAF6;
-  --surface-2: #E8ECE2;
+  --surface: #E1E8DC;
+  --surface-2: #D2DDCB;
   --text: #1E2A22;
   --muted: #55625A;
   --faint: #8B968D;
-  --line: rgba(30, 42, 34, 0.10);
+  --line: rgba(30, 42, 34, 0.12);
   --line-strong: rgba(30, 42, 34, 0.19);
   --accent: #D63B26;
   --accent-rgb: 214, 59, 38;
