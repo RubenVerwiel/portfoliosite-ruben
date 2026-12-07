@@ -905,6 +905,11 @@ html.no-anim .curtain, html:not(.js) .curtain { display: none; }
 .chat-head small { display: block; color: var(--muted); font-size: .75rem; font-weight: 400; font-family: var(--font-body); }
 .chat-clear { background: none; border: 0; color: var(--muted); font-size: .75rem; cursor: pointer; text-decoration: underline; }
 .chat-clear:hover { color: var(--text); }
+.chat-clear[hidden], .chat-confirm[hidden] { display: none; }
+.chat-confirm { display: flex; align-items: center; gap: .4rem; font-size: .75rem; color: var(--muted); white-space: nowrap; }
+.chat-confirm button { border: 1px solid var(--line); background: none; color: var(--text); font-size: .75rem; padding: .25rem .6rem; border-radius: 999px; cursor: pointer; }
+.chat-confirm .chat-confirm-yes { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chat-confirm button:hover { opacity: .85; }
 .chat-messages { flex: 1; overflow-y: auto; padding: 1rem 1.2rem; display: flex; flex-direction: column; gap: .7rem; }
 .chat-msg { max-width: 85%; padding: .6rem .85rem; border-radius: 14px; font-size: .9rem; line-height: 1.45; white-space: pre-wrap; }
 .chat-msg.user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 4px; }

@@ -13,6 +13,10 @@
       <div class="chat-head">
         <strong><span class="status-dot"></span><span>AI-assistent<small>Stel een vraag</small></span></strong>
         <button type="button" class="chat-clear" id="chatClear">Wis gesprek</button>
+        <span class="chat-confirm" id="chatConfirm" hidden>Zeker?
+          <button type="button" class="chat-confirm-yes" id="chatConfirmYes">Ja</button>
+          <button type="button" class="chat-confirm-no" id="chatConfirmNo">Nee</button>
+        </span>
       </div>
       <div class="chat-messages" id="chatMessages" data-lenis-prevent aria-live="polite"></div>
       <form class="chat-form" id="chatForm">
@@ -29,6 +33,9 @@
   const input = document.getElementById('chatInput');
   const sendBtn = document.getElementById('chatSend');
   const clearBtn = document.getElementById('chatClear');
+  const confirmBox = document.getElementById('chatConfirm');
+  const confirmYes = document.getElementById('chatConfirmYes');
+  const confirmNo = document.getElementById('chatConfirmNo');
   const messages = document.getElementById('chatMessages');
 
   function getVisitorId() {
@@ -75,15 +82,32 @@
     } catch (err) { /* zonder historie blijft de widget bruikbaar */ }
   })();
 
+  // Bevestiging in het chatvak zelf (geen browser-pop-up: die tonen veel browsers niet).
+  function askConfirm(show) {
+    confirmBox.hidden = !show;
+    clearBtn.hidden = show;
+    if (show) confirmNo.focus();
+  }
+
   function setOpen(open) {
     panel.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', open);
+    if (!open) askConfirm(false);
     if (open) {
       if (window.gsap && window.__fx) gsap.fromTo(panel, { y: 20, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out', transformOrigin: '100% 100%' });
       input.focus();
     }
   }
   toggle.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
+  // Klik buiten het chatvak of Esc → chat dicht (het gesprek blijft bewaard).
+  document.addEventListener('pointerdown', (e) => {
+    if (!panel.classList.contains('open')) return;
+    if (panel.contains(e.target) || toggle.contains(e.target)) return;
+    setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel.classList.contains('open')) { setOpen(false); toggle.focus(); }
+  });
   document.addEventListener('openchat', () => {
     const pal = document.querySelector('.palette.open');
     if (pal) pal.querySelector('[data-close]').click();
@@ -118,8 +142,10 @@
     }
   });
 
-  clearBtn.addEventListener('click', async () => {
-    if (!confirm('Weet je zeker dat je het gesprek wilt wissen?')) return;
+  clearBtn.addEventListener('click', () => askConfirm(true));
+  confirmNo.addEventListener('click', () => { askConfirm(false); clearBtn.focus(); });
+  confirmYes.addEventListener('click', async () => {
+    askConfirm(false);
     showEmpty();
     if (visitorId) {
       try { await fetch('/api/chat?visitorId=' + encodeURIComponent(visitorId), { method: 'DELETE' }); } catch (err) { /* lokaal al leeg */ }
